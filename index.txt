@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>お寿司を探せ</title>
   <style>
-    /* 温かみのあるクリーム＆サンド基調のカラー変数 */
+    /* 温かみのあるクリーム＆サンド基調のデザイン変数 */
     :root {
       --bg: #f6f1e7;
       --surface: #ffffff;
       --ink: #382f28;
       --muted: #6e5f53;
-      --border: rgba(56, 47, 40, 0.1);
+      --border: rgba(56, 47, 40, 0.12);
       --accent: #1b8a7a;
     }
 
-    /* スマホでの長押し選択・コールアウト・タップハイライトを抑止 */
+    /* スマホでの不要な長押し選択・コールアウト・タップハイライトを抑止 */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -54,7 +54,7 @@
       touch-action: manipulation;
     }
 
-    /* ヘッダー（タイトルと右上の難易度変更ボタン・歯車ボタン） */
+    /* ヘッダー（タイトルと右上の難易度切替・設定ボタン） */
     header {
       display: flex;
       align-items: center;
@@ -68,7 +68,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
     }
 
@@ -211,7 +211,7 @@
       border-left: 1px solid #ebe4d8;
     }
 
-    /* パズル盤面コンテナ（正方形アスペクト比を維持） */
+    /* パズル盤面コンテナ */
     .board-frame {
       position: relative;
       background: var(--surface);
@@ -244,7 +244,7 @@
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(56, 47, 40, 0.92);
+      background: rgba(56, 47, 40, 0.94);
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
@@ -255,6 +255,9 @@
       pointer-events: none;
       transition: opacity 0.2s;
       z-index: 25;
+      max-width: 92%;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .toast.show {
@@ -313,45 +316,14 @@
 
     .share-actions {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
       margin-top: 8px;
     }
 
     .btn-x {
       background: #1c1917;
       color: #ffffff;
-    }
-
-    .share-note {
-      margin-top: 6px;
-      font-size: 10px;
-      font-weight: 700;
-      color: #4b5563;
-      line-height: 1.45;
-    }
-
-    .copy-row {
-      margin-top: 6px;
-      display: flex;
-      justify-content: flex-end;
-    }
-
-    .btn-mini {
-      border: 1px solid #d1fae5;
-      background: rgba(255, 255, 255, 0.85);
-      color: #065f46;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      touch-action: manipulation;
-    }
-
-    .btn-mini:active {
-      transform: scale(0.97);
     }
 
     /* 操作ガイドと確定時自動✕トグル */
@@ -380,7 +352,7 @@
       touch-action: manipulation;
     }
 
-    /* 下部操作ボタン（1手戻す・全消去） */
+    /* 下部操作ボタン */
     .controls {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -399,10 +371,11 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       box-shadow: 0 3px 8px rgba(56, 47, 40, 0.07), inset 0 0 0 1px var(--border);
       cursor: pointer;
       touch-action: manipulation;
+      white-space: nowrap;
     }
 
     .btn:active:not(:disabled) {
@@ -431,7 +404,7 @@
       display: none !important;
     }
 
-    /* モーダル（難易度選択・盤面メニュー・遊び方） */
+    /* モーダル */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -520,14 +493,6 @@
       transform: scale(0.98);
     }
 
-    .menu-toggle-sub {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--muted);
-      margin-top: 2px;
-      text-align: left;
-    }
-
     .status-badge {
       font-size: 11px;
       font-weight: 900;
@@ -541,6 +506,50 @@
     .status-badge.on {
       background: var(--accent);
       color: #ffffff;
+    }
+
+    .menu-share-section {
+      margin-top: 2px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #f6f1e7;
+      border: 1px solid #e6dfd2;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .menu-share-heading {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .menu-share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .menu-btn-compact {
+      padding: 9px 10px;
+      font-size: 12px;
+      border-radius: 11px;
+      background: #ffffff;
+    }
+
+    .menu-btn-x-compact {
+      background: #1c1917;
+      color: #ffffff;
+      border-color: #1c1917;
+    }
+
+    .menu-btn-full {
+      grid-column: 1 / -1;
     }
 
     .diff-option {
@@ -671,13 +680,10 @@
         <span id="clear-total-plates">累計お皿: 0皿</span>
       </div>
       <div class="share-actions">
-        <button id="btn-save-image" class="btn" type="button" style="padding:8px">🖼 盤面画像を保存</button>
-        <button id="btn-share-x" class="btn btn-x" type="button" style="padding:8px">𝕏 Xでポストする</button>
+        <button id="btn-save-image" class="btn" type="button" style="padding:8px">🖼 画像保存</button>
+        <button id="btn-copy-share" class="btn" type="button" style="padding:8px">📋 文面コピー</button>
+        <button id="btn-share-x" class="btn btn-x" type="button" style="padding:8px">𝕏 ポストする</button>
       </div>
-      <div class="copy-row">
-        <button id="btn-copy-share" class="btn-mini" type="button">📋 投稿文をコピー</button>
-      </div>
-      <div id="share-note" class="share-note">※ブラウザ仕様のため「Xでポストする」でPNG画像を保存後、X投稿画面で画像（📷）を添付してください。</div>
       <div class="clear-actions">
         <button id="btn-retry" class="btn" type="button" style="padding:8px">現在の盤面をやり直す</button>
         <button id="btn-next" class="btn btn-primary" type="button" style="padding:8px">新しい盤面を生成</button>
@@ -697,7 +703,7 @@
       <button id="btn-close-hint" type="button" style="border:none;background:none;font-weight:900;color:#8c7c6e;cursor:pointer;padding:2px 4px;touch-action:manipulation">✕</button>
     </div>
 
-    <!-- 操作説明と確定時自動✕トグル -->
+    <!-- 操作ガイドと確定時自動✕トグル -->
     <div class="card guide-bar">
       <span>お寿司がいるマスを<b style="color:var(--accent)">ダブルタップ</b>、それ以外はタップかなぞって除外</span>
       <label class="toggle-pill">
@@ -731,7 +737,7 @@
         <button id="diff-opt-normal" class="diff-option" type="button" data-diff="normal">
           <div>
             <div class="diff-option-title"><span class="diff-dot normal"></span>ふつう（9×9）</div>
-            <div class="diff-option-desc">9色（お茶追加）・全81マス。1マスの色1つ＋2〜3マスの色2つの構成です。</div>
+            <div class="diff-option-desc">9色（お茶追加）・全81マス。1マスの色1つ＋2〜3マスの色1〜2つの構成です。</div>
           </div>
           <span class="diff-check hidden" id="diff-check-normal">選択中</span>
         </button>
@@ -758,12 +764,20 @@
         <button id="menu-new" class="menu-btn menu-btn-dark" type="button">🎲 新しい盤面を生成</button>
         <button id="menu-reset" class="menu-btn" type="button">↺ 現在の盤面をやり直す</button>
         <button id="menu-toggle-borders" class="menu-toggle-row" type="button" aria-pressed="true">
-          <div>
-            <div>🔲 エリアの境界線を表示</div>
-            <div class="menu-toggle-sub">色エリア（島）ごとの外周に濃い枠線を表示</div>
-          </div>
+          <span>🔲 島ごとの境界線</span>
           <span id="border-status-badge" class="status-badge on">ON</span>
         </button>
+        <div class="menu-share-section" aria-label="盤面のシェア・保存">
+          <div class="menu-share-heading">
+            <span>📸 盤面のシェア・保存</span>
+            <span id="menu-progress-summary" style="font-size:10px;color:var(--muted)">配置 0/8皿</span>
+          </div>
+          <div class="menu-share-grid">
+            <button id="menu-save-image" class="menu-btn menu-btn-compact" type="button">🖼 PNG保存</button>
+            <button id="menu-share-x" class="menu-btn menu-btn-compact menu-btn-x-compact" type="button">𝕏 Xでシェア</button>
+            <button id="menu-copy-share" class="menu-btn menu-btn-compact menu-btn-full" type="button">📋 投稿文をコピー</button>
+          </div>
+        </div>
         <button id="menu-help" class="menu-btn" type="button">📖 遊び方を見る</button>
         <button id="menu-close" class="menu-btn" type="button">閉じる</button>
       </div>
@@ -776,17 +790,41 @@
       <div id="help-modal-title" style="text-align:center;font-weight:900;font-size:17px">遊び方と8つのネタ・アイテム</div>
       <div id="legend-grid" class="legend-grid"></div>
       <div style="font-size:12px;font-weight:700;color:#5c4f44;line-height:1.6;display:flex;flex-direction:column;gap:6px">
-        <div id="help-rule-1">① <b>各行（横）・各列（縦）・8つの色エリア</b>に1つずつ入ります。</div>
+        <div id="help-rule-1">① <b>各行（横）・各列（縦）・8つの色エリア（島）</b>に1つずつ入ります。</div>
         <div>② お寿司同士は<b>上下左右・斜め1マス</b>に隣接しません（矛盾は赤枠で表示）。</div>
         <div>③ お寿司は<b>ダブルタップ</b>で配置／解除、除外は<b>タップかなぞって「✕」</b>を付けられます。</div>
-        <div>④ 色が見分けにくい場合は、右上の<b>⚙️設定から「エリアの境界線」</b>をONにできます。</div>
+        <div>④ 右上の<b>⚙️設定から「島ごとの境界線」</b>をON/OFFできます。</div>
       </div>
       <button id="close-help" class="btn" type="button" style="width:100%;margin-top:14px;background:#382f28;color:#fff;padding:10px">閉じる</button>
     </div>
   </div>
 
   <script>
-    // 難易度プリセット定義
+    // --- 安全なストレージヘルパー ---
+    const memoryStorage = new Map();
+
+    function safeReadStorage(key) {
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          const val = window.localStorage.getItem(key);
+          if (val !== null) return val;
+        }
+      } catch (_) {}
+      return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+    }
+
+    function safeWriteStorage(key, value) {
+      try {
+        memoryStorage.set(key, String(value));
+      } catch (_) {}
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          window.localStorage.setItem(key, String(value));
+        }
+      } catch (_) {}
+    }
+
+    // --- 難易度プリセット定義 ---
     const DIFFICULTIES = {
       easy: {
         key: 'easy',
@@ -797,9 +835,9 @@
         smallRegionCountMax: 2,
         maxLargeRegionSize: 14,
         maxSolverSteps: 100,
-        refineIters: 26,
-        searchAttempts: 240,
-        timeBudgetMs: 360
+        refineIters: 24,
+        searchAttempts: 200,
+        timeBudgetMs: 260
       },
       normal: {
         key: 'normal',
@@ -810,9 +848,9 @@
         smallRegionCountMax: 2,
         maxLargeRegionSize: 15,
         maxSolverSteps: 120,
-        refineIters: 28,
-        searchAttempts: 300,
-        timeBudgetMs: 420
+        refineIters: 26,
+        searchAttempts: 240,
+        timeBudgetMs: 300
       },
       hard: {
         key: 'hard',
@@ -823,9 +861,9 @@
         smallRegionCountMax: 3,
         maxLargeRegionSize: 15,
         maxSolverSteps: 140,
-        refineIters: 32,
-        searchAttempts: 480,
-        timeBudgetMs: 650
+        refineIters: 28,
+        searchAttempts: 360,
+        timeBudgetMs: 420
       }
     };
 
@@ -842,9 +880,8 @@
       { color: '茶',   name: 'お茶（湯呑み）', bg: '#a16207' }
     ];
 
-    // 9種類のSVGアイコン（すべて xmlns="http://www.w3.org/2000/svg" 付与）
+    // 9種類のSVGアイコン
     const ITEM_SVGS = [
-      // 0: 赤 / マグロ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -853,14 +890,12 @@
         <path d="M13 24C16.5 19.2 31.5 19.2 35 24C31.5 25.8 16.5 25.8 13 24Z" fill="#ef4444"/>
         <path d="M16.5 20.6Q24 19 31.5 20.6" stroke="#fecaca" stroke-width="1.3" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 1: 桃 / ガリ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#fdf2f8" stroke="#db2777" stroke-width="1.35"/>
         <path d="M13.5 29.8C12.8 24.6 17.5 19 23 19.5C26 19.8 27 22.4 25.8 25C28.8 22.6 34.2 23.8 33.8 28C33.4 31.5 27.5 32.8 21 32.2C16.5 31.8 14.6 31 13.5 29.8Z" fill="#fbcfe8" stroke="#be185d" stroke-width="1.35" stroke-linejoin="round"/>
         <path d="M16.8 26.2C19.2 23.6 22.2 23.6 23.8 25.4" stroke="#db2777" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 2: 黄 / 玉子
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -869,7 +904,6 @@
         <path d="M13.5 20.8H34.5M13.5 23.8H34.5" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
         <rect x="21.4" y="17.4" width="5.2" height="16.2" rx="1.2" fill="#1e293b"/>
       </svg>`,
-      // 3: 橙 / サーモン
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -878,7 +912,6 @@
         <path d="M13 24C16.5 19.2 31.5 19.2 35 24C31.5 25.8 16.5 25.8 13 24Z" fill="#fb923c"/>
         <path d="M16.5 20.2L18.8 25.6M21.8 19.6L23.8 26M26.8 19.6L28.8 25.6M31.6 20.4L33.4 24.8" stroke="#fff7ed" stroke-width="1.3" stroke-linecap="round"/>
       </svg>`,
-      // 4: 水色 / イカ
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -887,7 +920,6 @@
         <path d="M15 21.6C19.2 19.8 28.8 19.8 33 21.6" stroke="#0284c7" stroke-width="1.3" fill="none" stroke-linecap="round"/>
         <path d="M16.5 24C20.2 22.5 27.8 22.5 31.5 24" stroke="#7dd3fc" stroke-width="1.2" fill="none" stroke-linecap="round"/>
       </svg>`,
-      // 5: 青 / お冷
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#f8fafc" stroke="#0284c7" stroke-width="1.35"/>
@@ -896,7 +928,6 @@
         <rect x="19.5" y="19.5" width="5.4" height="5.4" rx="1.2" transform="rotate(-10 19.5 19.5)" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
         <rect x="23.6" y="21.6" width="5.2" height="5.2" rx="1.2" transform="rotate(12 23.6 21.6)" fill="#ffffff" stroke="#0284c7" stroke-width="1.1"/>
       </svg>`,
-      // 6: 緑 / キュウリ巻き
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <ellipse cx="24" cy="32.5" rx="14.5" ry="4.8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.35"/>
@@ -905,7 +936,6 @@
         <ellipse cx="24" cy="24" rx="4.3" ry="3.4" fill="#16a34a" stroke="#15803d" stroke-width="1.1"/>
         <ellipse cx="24" cy="24" rx="2" ry="1.6" fill="#bbf7d0"/>
       </svg>`,
-      // 7: 紫 / 醤油の入った皿
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#f8fafc" stroke="#78350f" stroke-width="1.35"/>
@@ -914,7 +944,6 @@
         <ellipse cx="24" cy="24.8" rx="8.8" ry="3.8" fill="#451a03" stroke="#78350f" stroke-width="1.1"/>
         <ellipse cx="21.6" cy="23.7" rx="3.4" ry="1.1" fill="#b45309" opacity="0.72"/>
       </svg>`,
-      // 8: 茶 / お茶（湯呑み）
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="92%" height="92%">
         <circle cx="24" cy="24" r="21" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
         <circle cx="24" cy="24" r="16.5" fill="#fefce8" stroke="#854d0e" stroke-width="1.35"/>
@@ -927,32 +956,95 @@
       </svg>`
     ];
 
-    // DOM要素参照
-    const stageEl = document.getElementById('canvas-stage');
-    const canvas = document.getElementById('puzzle-canvas');
-    const ctx = canvas ? canvas.getContext('2d') : null;
-    const remEl = document.getElementById('remaining-count');
-    const timerEl = document.getElementById('timer-display');
-    const toastEl = document.getElementById('toast');
-    const autoXEl = document.getElementById('auto-x');
-    const hintBannerEl = document.getElementById('hint-banner');
-    const hintTextEl = document.getElementById('hint-text');
-    const hintIslandLegendEl = document.getElementById('hint-island-legend');
-    const hintElimLegendEl = document.getElementById('hint-elim-legend');
-    const clearBannerEl = document.getElementById('clear-banner');
-    const clearTitleEl = document.getElementById('clear-title');
-    const clearTimeEl = document.getElementById('clear-time');
-    const clearTotalPlatesEl = document.getElementById('clear-total-plates');
-    const menuTotalPlatesEl = document.getElementById('menu-total-plates');
-    const diffModalEl = document.getElementById('diff-modal');
-    const menuModalEl = document.getElementById('menu-modal');
-    const helpModalEl = document.getElementById('help-modal');
-    const diffLabelEl = document.getElementById('diff-label');
-    const diffDotEl = document.getElementById('diff-dot');
-    const borderToggleBtnEl = document.getElementById('menu-toggle-borders');
-    const borderBadgeEl = document.getElementById('border-status-badge');
+    // --- 状態変数 ---
+    let currentDiffKey = 'easy';
+    let SIZE = DIFFICULTIES.easy.size;
 
-    // オフスクリーンCanvasキャッシュとImageオブジェクト生成
+    const BORDER_PREF_KEY = 'sushi_puzzle_show_island_borders_v1';
+    const TOTAL_PLATES_KEY = 'sushi_puzzle_total_eaten_plates_v1';
+    const CLEAR_PHRASES = [
+      'お勘定！おなかいっぱいです！',
+      'お勘定お願いします！ごちそうさまでした！',
+      'おあいそ！お寿司を堪能しました！'
+    ];
+    const PROGRESS_PHRASES = [
+      'お勘定！まだまだ食べます！',
+      'お勘定中！お寿司を探しています！',
+      'お勘定はもう少し先！'
+    ];
+
+    let totalEatenPlates = 0;
+    const savedPlatesRaw = safeReadStorage(TOTAL_PLATES_KEY);
+    if (savedPlatesRaw !== null) {
+      const parsedPlates = parseInt(savedPlatesRaw, 10);
+      if (!Number.isNaN(parsedPlates) && parsedPlates >= 0) {
+        totalEatenPlates = parsedPlates;
+      }
+    }
+
+    let islandBordersEnabled = true;
+    const savedBorderRaw = safeReadStorage(BORDER_PREF_KEY);
+    if (savedBorderRaw === '0' || savedBorderRaw === 'false') {
+      islandBordersEnabled = false;
+    } else if (savedBorderRaw === '1' || savedBorderRaw === 'true') {
+      islandBordersEnabled = true;
+    }
+
+    const CACHE_TARGET_PER_DIFF = 3;
+    const puzzleCache = {
+      easy: [],
+      normal: [],
+      hard: []
+    };
+    let prefetchTimer = null;
+
+    let regionGrid = [];
+    let cellState = [];
+    let history = [];
+    let isCleared = false;
+    let seconds = 0;
+    let timerId = null;
+
+    let hintFocusSet = new Set();
+    let hintElimSet = new Set();
+    let hintRegionSet = new Set();
+    let conflictSet = new Set();
+
+    let dragging = false;
+    let dragMode = null;
+    let dragChanged = false;
+    let lastTap = { r: -1, c: -1, t: 0 };
+    let lastGlobalTouchEnd = 0;
+
+    let currentCssSize = 360;
+    let currentDpr = 1;
+
+    // DOM参照
+    let stageEl = null;
+    let canvas = null;
+    let ctx = null;
+    let remEl = null;
+    let timerEl = null;
+    let toastEl = null;
+    let autoXEl = null;
+    let hintBannerEl = null;
+    let hintTextEl = null;
+    let hintIslandLegendEl = null;
+    let hintElimLegendEl = null;
+    let clearBannerEl = null;
+    let clearTitleEl = null;
+    let clearTimeEl = null;
+    let clearTotalPlatesEl = null;
+    let menuTotalPlatesEl = null;
+    let menuProgressSummaryEl = null;
+    let diffModalEl = null;
+    let menuModalEl = null;
+    let helpModalEl = null;
+    let diffLabelEl = null;
+    let diffDotEl = null;
+    let borderToggleBtnEl = null;
+    let borderBadgeEl = null;
+
     const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
     const itemImages = ITEM_SVGS.map((svg, idx) => {
       const img = new Image();
@@ -981,33 +1073,7 @@
       } catch (_) {}
     }
 
-    // 現在の難易度と盤面状態
-    let currentDiffKey = 'easy';
-    let SIZE = DIFFICULTIES.easy.size;
-
-    // 島（色エリア）ごとの境界線表示設定（デフォルトON・localStorage永続化）
-    const BORDER_PREF_KEY = 'sushi_puzzle_show_island_borders_v1';
-    const TOTAL_PLATES_KEY = 'sushi_puzzle_total_eaten_plates_v1';
-    const OKANJO_PHRASES = [
-      'おあいそ！ごちそうさまでした🍣',
-      'お勘定お願いします！🍣',
-      'おあいそ！満腹になりました🍣'
-    ];
-
-    let totalEatenPlates = 0;
-    try {
-      const savedPlates = parseInt(localStorage.getItem(TOTAL_PLATES_KEY) || '0', 10);
-      if (!Number.isNaN(savedPlates) && savedPlates >= 0) {
-        totalEatenPlates = savedPlates;
-      }
-    } catch (_) {}
-
-    function saveTotalEatenPlates() {
-      try {
-        localStorage.setItem(TOTAL_PLATES_KEY, String(totalEatenPlates));
-      } catch (_) {}
-    }
-
+    // --- 累計お皿・改行つきシェア文案・プレイ画面風スクショ生成 ---
     function syncTotalPlatesUI() {
       if (clearTotalPlatesEl) {
         clearTotalPlatesEl.textContent = `累計お皿: ${totalEatenPlates}皿`;
@@ -1020,76 +1086,207 @@
     function addClearedPlates(plateCount) {
       const addNum = Math.max(0, Number(plateCount) || 0);
       totalEatenPlates += addNum;
-      saveTotalEatenPlates();
+      safeWriteStorage(TOTAL_PLATES_KEY, String(totalEatenPlates));
       syncTotalPlatesUI();
     }
 
-    function buildShareTweetText(clearTimeText) {
-      const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
-      const phrase = OKANJO_PHRASES[totalEatenPlates % OKANJO_PHRASES.length];
-      const line1 = phrase;
-      const line2 = `これまでにお寿司を累計${totalEatenPlates}皿たいらげました！`;
-      const line3 = '';
-      const line4 = '※クリア盤面の画像は保存したPNG画像を添付してください（📷）';
-      const line5 = `クリアタイム：${clearTimeText}（${cfg.label} ${SIZE}×${SIZE}）`;
-      return [line1, line2, line3, line4, line5].join('\n');
+    function countPlacedSushiOnBoard() {
+      let placed = 0;
+      for (let r = 0; r < SIZE; r++) {
+        if (!cellState[r]) continue;
+        for (let c = 0; c < SIZE; c++) {
+          if (cellState[r][c] === 2) placed++;
+        }
+      }
+      return placed;
     }
 
-    function buildExportBoardCanvas() {
+    // 「お勘定フレーズ」\n「累計〇皿のお寿司を食べました！」\n「クリアタイム：MM:SS / 経過時間：MM:SS」
+    function buildShareTweetText(timeText, isClearedSnapshot = isCleared) {
+      const placed = countPlacedSushiOnBoard();
+      if (isClearedSnapshot) {
+        const phrase = CLEAR_PHRASES[totalEatenPlates % CLEAR_PHRASES.length];
+        return `${phrase}\n累計${totalEatenPlates}皿のお寿司を食べました！\nクリアタイム：${timeText}`;
+      }
+      const phrase = PROGRESS_PHRASES[(totalEatenPlates + placed) % PROGRESS_PHRASES.length];
+      return `${phrase}\n累計${totalEatenPlates}皿のお寿司を食べました！（現在 ${placed}/${SIZE}皿）\n経過時間：${timeText}`;
+    }
+
+    function drawRoundedCard(octx, x, y, w, h, r) {
+      const rad = Math.max(4, Math.min(r, w / 2, h / 2));
+      octx.beginPath();
+      octx.moveTo(x + rad, y);
+      octx.arcTo(x + w, y, x + w, y + h, rad);
+      octx.arcTo(x + w, y + h, x, y + h, rad);
+      octx.arcTo(x, y + h, x, y, rad);
+      octx.arcTo(x, y, x + w, y, rad);
+      octx.closePath();
+    }
+
+    // プレイ画面のレイアウトを再現したスクリーンショット画像を生成
+    function buildPlayScreenScreenshotCanvas({ isClearedSnapshot = isCleared } = {}) {
       syncCanvasSize();
       if (!regionGrid.length || !cellState.length) return null;
 
       const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
-      const boardPx = Math.max(600, Math.round(currentCssSize * Math.max(currentDpr, 2)));
-      const headerH = Math.round(boardPx * 0.11);
+      const cardW = Math.max(640, Math.round(currentCssSize * Math.max(currentDpr, 2) * 1.08));
+      const padOuter = Math.round(cardW * 0.04);
+      const innerW = cardW - padOuter * 2;
+      const headerH = Math.round(cardW * 0.09);
+      const statusH = Math.round(cardW * 0.082);
+      const rulesH = Math.round(cardW * 0.064);
+      const gapY = Math.round(cardW * 0.02);
+      const boardFramePad = Math.round(cardW * 0.024);
+      const boardInnerW = innerW - boardFramePad * 2;
+      const boardFrameH = boardInnerW + boardFramePad * 2;
+      const footerH = Math.round(cardW * 0.064);
+      const cardH = padOuter * 2 + headerH + statusH + rulesH + boardFrameH + footerH + gapY * 4;
+
       const outCanvas = document.createElement('canvas');
-      outCanvas.width = boardPx;
-      outCanvas.height = boardPx + headerH;
+      outCanvas.width = cardW;
+      outCanvas.height = cardH;
       const octx = outCanvas.getContext('2d');
       if (!octx) return null;
 
-      // 背景とヘッダー帯を描画
       octx.fillStyle = '#f6f1e7';
-      octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      octx.fillRect(0, 0, cardW, cardH);
+
+      let cursorY = padOuter;
+
+      // 1. ヘッダー行
+      octx.fillStyle = '#382f28';
+      octx.font = `900 ${Math.round(cardW * 0.043)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      octx.textBaseline = 'middle';
+      octx.textAlign = 'left';
+      octx.fillText('お寿司を探せ', padOuter + 4, cursorY + headerH * 0.5);
+
+      const badgeText = `${cfg.label}（${SIZE}×${SIZE}）`;
+      octx.font = `900 ${Math.round(cardW * 0.027)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      const badgeW = Math.round(octx.measureText(badgeText).width + cardW * 0.055);
+      const badgeH = Math.round(headerH * 0.68);
+      const badgeX = padOuter + innerW - badgeW;
+      const badgeY = cursorY + (headerH - badgeH) * 0.5;
+
+      drawRoundedCard(octx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+      octx.fillStyle = '#ffffff';
+      octx.fill();
+      octx.lineWidth = Math.max(1.5, cardW * 0.0025);
+      octx.strokeStyle = 'rgba(56, 47, 40, 0.14)';
+      octx.stroke();
+
+      const dotColor = cfg.key === 'hard' ? '#dc2626' : (cfg.key === 'normal' ? '#d97706' : '#1b8a7a');
+      octx.beginPath();
+      octx.arc(badgeX + cardW * 0.02, badgeY + badgeH * 0.5, Math.max(4, cardW * 0.0085), 0, Math.PI * 2);
+      octx.fillStyle = dotColor;
+      octx.fill();
 
       octx.fillStyle = '#382f28';
-      octx.font = `900 ${Math.round(headerH * 0.36)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
-      octx.textBaseline = 'middle';
-      octx.fillText(`お寿司を探せ（${cfg.label} ${SIZE}×${SIZE}）`, Math.round(boardPx * 0.04), headerH * 0.38);
+      octx.fillText(badgeText, badgeX + cardW * 0.036, badgeY + badgeH * 0.52);
 
-      const timeStr = timerEl ? timerEl.textContent : '00:00';
-      octx.fillStyle = '#047857';
-      octx.font = `800 ${Math.round(headerH * 0.28)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
-      octx.fillText(`クリアタイム: ${timeStr} ／ 累計 ${totalEatenPlates}皿`, Math.round(boardPx * 0.04), headerH * 0.75);
+      cursorY += headerH + gapY;
 
-      // 現在のCanvas盤面をそのまま出力用Canvasに転写
+      // 2. ステータスピル行
+      const halfW = (innerW - gapY) / 2;
+      const placed = countPlacedSushiOnBoard();
+      const remaining = Math.max(0, SIZE - placed);
+      const leftText = isClearedSnapshot ? `クリア ${SIZE}皿` : `残り ${remaining}皿`;
+      const rightText = `累計 ${totalEatenPlates}皿`;
+
+      drawRoundedCard(octx, padOuter, cursorY, halfW, statusH, statusH / 2);
+      octx.fillStyle = '#ffffff';
+      octx.fill();
+      octx.lineWidth = Math.max(1.5, cardW * 0.0025);
+      octx.strokeStyle = 'rgba(56, 47, 40, 0.12)';
+      octx.stroke();
+
+      octx.textAlign = 'center';
+      octx.fillStyle = '#382f28';
+      octx.font = `900 ${Math.round(cardW * 0.032)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      octx.fillText(leftText, padOuter + halfW * 0.5, cursorY + statusH * 0.53);
+
+      const rightX = padOuter + halfW + gapY;
+      drawRoundedCard(octx, rightX, cursorY, halfW, statusH, statusH / 2);
+      octx.fillStyle = isClearedSnapshot ? '#ecfdf5' : '#ffffff';
+      octx.fill();
+      octx.strokeStyle = isClearedSnapshot ? '#34d399' : 'rgba(56, 47, 40, 0.12)';
+      octx.stroke();
+
+      octx.fillStyle = isClearedSnapshot ? '#047857' : '#382f28';
+      octx.fillText(rightText, rightX + halfW * 0.5, cursorY + statusH * 0.53);
+
+      cursorY += statusH + gapY;
+
+      // 3. 基本ルールバー
+      drawRoundedCard(octx, padOuter, cursorY, innerW, rulesH, Math.round(cardW * 0.025));
+      octx.fillStyle = '#ffffff';
+      octx.fill();
+      octx.lineWidth = Math.max(1.5, cardW * 0.0025);
+      octx.strokeStyle = 'rgba(56, 47, 40, 0.12)';
+      octx.stroke();
+
+      octx.fillStyle = '#382f28';
+      octx.font = `700 ${Math.round(cardW * 0.024)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      const ruleLabels = ['1色に1つ', '行・列に1つずつ', '✕ 斜めも隣接不可'];
+      ruleLabels.forEach((lbl, idx) => {
+        const rx = padOuter + innerW * ((idx + 0.5) / ruleLabels.length);
+        octx.fillText(lbl, rx, cursorY + rulesH * 0.53);
+      });
+
+      cursorY += rulesH + gapY;
+
+      // 4. パズル盤面カード
+      drawRoundedCard(octx, padOuter, cursorY, innerW, boardFrameH, Math.round(cardW * 0.04));
+      octx.fillStyle = '#ffffff';
+      octx.fill();
+      octx.lineWidth = Math.max(1.5, cardW * 0.0025);
+      octx.strokeStyle = 'rgba(56, 47, 40, 0.12)';
+      octx.stroke();
+
+      const boardDrawX = padOuter + boardFramePad;
+      const boardDrawY = cursorY + boardFramePad;
       if (canvas && canvas.width > 0 && canvas.height > 0) {
-        octx.drawImage(canvas, 0, headerH, boardPx, boardPx);
+        drawRoundedCard(octx, boardDrawX, boardDrawY, boardInnerW, boardInnerW, Math.round(cardW * 0.026));
+        octx.save();
+        octx.clip();
+        octx.drawImage(canvas, boardDrawX, boardDrawY, boardInnerW, boardInnerW);
+        octx.restore();
       }
+
+      cursorY += boardFrameH + gapY;
+
+      // 5. フッタータイム行
+      const timeText = timerEl ? timerEl.textContent : '00:00';
+      const footerLabel = isClearedSnapshot ? `クリアタイム: ${timeText}` : `経過時間: ${timeText}`;
+      octx.textAlign = 'center';
+      octx.fillStyle = '#6e5f53';
+      octx.font = `800 ${Math.round(cardW * 0.028)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      octx.fillText(footerLabel, cardW * 0.5, cursorY + footerH * 0.52);
 
       return outCanvas;
     }
 
-    function exportClearedBoardPng() {
+    function exportBoardPng({ isClearedSnapshot = isCleared } = {}) {
       try {
-        const outCanvas = buildExportBoardCanvas();
+        const outCanvas = buildPlayScreenScreenshotCanvas({ isClearedSnapshot });
         if (!outCanvas) {
           showToast('盤面画像を生成できませんでした');
-          return false;
+          return null;
         }
         const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
+        const suffix = isClearedSnapshot ? 'clear' : 'progress';
+        const filename = `sushi-battler-${cfg.key}-${SIZE}x${SIZE}-${suffix}.png`;
         const dataUrl = outCanvas.toDataURL('image/png');
         const link = document.createElement('a');
         link.href = dataUrl;
-        link.download = `sushi-battler-${cfg.key}-${SIZE}x${SIZE}.png`;
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
-        showToast('クリア盤面のPNG画像を保存しました');
-        return true;
+        showToast(isClearedSnapshot ? 'クリア画面の画像を保存しました' : '現在の画面画像を保存しました');
+        return { outCanvas, filename };
       } catch (_) {
         showToast('画像の保存に失敗しました');
-        return false;
+        return null;
       }
     }
 
@@ -1110,10 +1307,7 @@
       }
     }
 
-    function shareToXWithBoard() {
-      const clearTimeText = timerEl ? timerEl.textContent : '00:00';
-      const tweetText = buildShareTweetText(clearTimeText);
-      exportClearedBoardPng();
+    function openTweetIntentWithText(tweetText) {
       const intentUrl = 'https://x.com/intent/tweet?text=' + encodeURIComponent(tweetText);
       try {
         const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
@@ -1125,99 +1319,57 @@
       }
     }
 
-    let showIslandBorders = true;
-    try {
-      const savedPref = localStorage.getItem(BORDER_PREF_KEY);
-      if (savedPref === '0' || savedPref === 'false') {
-        showIslandBorders = false;
-      } else if (savedPref === '1' || savedPref === 'true') {
-        showIslandBorders = true;
+    async function shareBoardToX({ isClearedSnapshot = isCleared } = {}) {
+      const timeText = timerEl ? timerEl.textContent : '00:00';
+      const tweetText = buildShareTweetText(timeText, isClearedSnapshot);
+      const exported = exportBoardPng({ isClearedSnapshot });
+
+      if (
+        exported &&
+        exported.outCanvas &&
+        typeof navigator !== 'undefined' &&
+        typeof navigator.share === 'function' &&
+        typeof exported.outCanvas.toBlob === 'function'
+      ) {
+        try {
+          const blob = await new Promise((resolve) => exported.outCanvas.toBlob(resolve, 'image/png'));
+          if (blob && typeof File === 'function') {
+            const file = new File([blob], exported.filename, { type: 'image/png' });
+            const shareData = { text: tweetText, files: [file] };
+            if (!navigator.canShare || navigator.canShare(shareData)) {
+              await navigator.share(shareData);
+              return;
+            }
+          }
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            return;
+          }
+        }
       }
-    } catch (_) {}
+
+      openTweetIntentWithText(tweetText);
+    }
 
     function syncBorderSettingUI() {
       if (borderToggleBtnEl) {
-        borderToggleBtnEl.setAttribute('aria-pressed', showIslandBorders ? 'true' : 'false');
+        borderToggleBtnEl.setAttribute('aria-pressed', islandBordersEnabled ? 'true' : 'false');
       }
       if (borderBadgeEl) {
-        borderBadgeEl.textContent = showIslandBorders ? 'ON' : 'OFF';
-        borderBadgeEl.classList.toggle('on', showIslandBorders);
+        borderBadgeEl.textContent = islandBordersEnabled ? 'ON' : 'OFF';
+        borderBadgeEl.classList.toggle('on', islandBordersEnabled);
       }
     }
 
     function toggleIslandBorders() {
-      showIslandBorders = !showIslandBorders;
-      try {
-        localStorage.setItem(BORDER_PREF_KEY, showIslandBorders ? '1' : '0');
-      } catch (_) {}
+      islandBordersEnabled = !islandBordersEnabled;
+      safeWriteStorage(BORDER_PREF_KEY, islandBordersEnabled ? '1' : '0');
       syncBorderSettingUI();
       safeDrawBoard();
-      showToast(showIslandBorders ? 'エリアの境界線をONにしました' : 'エリアの境界線をOFFにしました');
+      showToast(islandBordersEnabled ? '島ごとの境界線をONにしました' : '島ごとの境界線をOFFにしました');
     }
 
-    // 難易度ごとの先読みキャッシュ（最大3盤面までバックグラウンドで事前生成）
-    const CACHE_TARGET_PER_DIFF = 3;
-    const puzzleCache = {
-      easy: [],
-      normal: [],
-      hard: []
-    };
-    let prefetchTimer = null;
-
-    let regionGrid = [];
-    let cellState = []; // 0: 空, 1: 除外(✕), 2: お寿司
-    let history = [];
-    let isCleared = false;
-    let seconds = 0;
-    let timerId = null;
-
-    // ヒント連動強調セット（マス単位・島単位・除外対象）
-    let hintFocusSet = new Set();
-    let hintElimSet = new Set();
-    let hintRegionSet = new Set();
-    let conflictSet = new Set();
-
-    // タッチ／ポインター操作状態
-    let dragging = false;
-    let dragMode = null;
-    let dragChanged = false;
-    let lastTap = { r: -1, c: -1, t: 0 };
-    let lastGlobalTouchEnd = 0;
-
-    let currentCssSize = 360;
-    let currentDpr = 1;
-
-    // --- ズーム抑止とタッチ反応維持 ---
-    document.addEventListener('touchstart', (e) => {
-      if (e.touches && e.touches.length > 1) {
-        e.preventDefault();
-      }
-    }, { passive: false });
-
-    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
-    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
-
-    document.addEventListener('dblclick', (e) => {
-      e.preventDefault();
-    }, { passive: false });
-
-    if (canvas) {
-      canvas.addEventListener('dblclick', (e) => {
-        e.preventDefault();
-      }, { passive: false });
-    }
-
-    document.addEventListener('touchend', (e) => {
-      const now = Date.now();
-      if (e.touches && e.touches.length === 0 && (now - lastGlobalTouchEnd < 400)) {
-        if (e.target === canvas || !e.target.closest('button, label, input')) {
-          e.preventDefault();
-        }
-      }
-      lastGlobalTouchEnd = now;
-    }, { passive: false });
-
-    // --- 人間が納得できる論理推論エンジン（深い先読み連鎖なし） ---
+    // --- 論理推論＆パズル生成エンジン ---
     function cloneState(st) {
       return st.map(row => new Uint8Array(row));
     }
@@ -1291,9 +1443,7 @@
       return elim;
     }
 
-    // 2行・2列・2色セット（ペア理論 / Fish理論）の検出
     function findTwoSetElimination(grid, st, boardSize) {
-      // A. 2つの行の候補が同じ2列に収まっているケース
       const rowCands = [];
       for (let r = 0; r < boardSize; r++) {
         let has = false;
@@ -1330,7 +1480,6 @@
         }
       }
 
-      // B. 2つの列の候補が同じ2行に収まっているケース
       const colCands = [];
       for (let c = 0; c < boardSize; c++) {
         let has = false;
@@ -1367,7 +1516,6 @@
         }
       }
 
-      // C. 2つの色エリアの候補が同じ2行に収まっているケース
       const colorByRowCands = [];
       for (let id = 0; id < boardSize; id++) {
         let has = false;
@@ -1415,7 +1563,6 @@
         }
       }
 
-      // D. 2つの色エリアの候補が同じ2列に収まっているケース
       const colorByColCands = [];
       for (let id = 0; id < boardSize; id++) {
         let has = false;
@@ -1463,7 +1610,6 @@
         }
       }
 
-      // E. 2つの行の候補が同じ2色に収まっているケース
       const rowByColorCands = [];
       for (let r = 0; r < boardSize; r++) {
         let has = false;
@@ -1508,7 +1654,6 @@
         }
       }
 
-      // F. 2つの列の候補が同じ2色に収まっているケース
       const colByColorCands = [];
       for (let c = 0; c < boardSize; c++) {
         let has = false;
@@ -1556,11 +1701,9 @@
       return null;
     }
 
-    // 現在の盤面から人間が1手で納得できる次のステップを1つだけ見つける
     function findLogicalStep(grid, rawState, boardSize = SIZE) {
       const st = cloneState(rawState);
 
-      // 1. 確定済みお寿司の周囲・同行・同列・同色に未除外の空きマスがある
       for (let r = 0; r < boardSize; r++) {
         for (let c = 0; c < boardSize; c++) {
           if (st[r][c] === 2) {
@@ -1580,7 +1723,6 @@
         }
       }
 
-      // 2. 色・行・列の残り1マス確定
       for (let id = 0; id < boardSize; id++) {
         let hasSushi = false;
         const cand = [];
@@ -1623,7 +1765,6 @@
         }
       }
 
-      // 3. ポインティング行・列（色の候補が1行または1列に収まる -> 同行/列の他色を除外）
       for (let id = 0; id < boardSize; id++) {
         let hasSushi = false;
         const cand = [];
@@ -1670,7 +1811,6 @@
         }
       }
 
-      // 4. クレーミング行・列（行または列の候補が1つの色エリアに収まる -> その色の他行/列のマスを除外）
       for (let r = 0; r < boardSize; r++) {
         let hasSushi = false;
         const cand = [];
@@ -1727,7 +1867,6 @@
         }
       }
 
-      // 5. 2候補の「直接」共通除外（連鎖なし・1歩先の隣接/同行/同列/同色のみ）
       for (let id = 0; id < boardSize; id++) {
         let hasSushi = false;
         const cand = [];
@@ -1779,7 +1918,6 @@
         }
       }
 
-      // 6. 2行・2列・2色セット（ペア理論）
       const twoSet = findTwoSetElimination(grid, st, boardSize);
       if (twoSet) {
         const rids = twoSet.cids
@@ -1795,7 +1933,6 @@
       return null;
     }
 
-    // 盤面が「深い先読み連鎖なし（上記の人間が理解できる6つの手筋のみ）」で最後まで解けるか判定
     function canSolveByLogic(grid, boardSize, maxSteps = 120) {
       const st = Array.from({ length: boardSize }, () => new Uint8Array(boardSize));
       let steps = 0;
@@ -1866,7 +2003,7 @@
       return finalCount === boardSize && !hasImmediateConflict(grid, st, boardSize);
     }
 
-    function countSolutions(grid, boardSize, limit = 2, maxNodes = 6000) {
+    function countSolutions(grid, boardSize, limit = 2, maxNodes = 5000) {
       let count = 0;
       let nodes = 0;
       let capped = false;
@@ -2010,7 +2147,7 @@
       return wrong.length > 0 ? wrong : placed;
     }
 
-    function findAlternateSolution(grid, solutionCols, boardSize, maxNodes = 5000) {
+    function findAlternateSolution(grid, solutionCols, boardSize, maxNodes = 3500) {
       const altCols = new Array(boardSize).fill(-1);
       let found = false;
       let nodes = 0;
@@ -2287,9 +2424,9 @@
       }
 
       for (let iter = 0; iter < config.refineIters; iter++) {
-        const altCols = findAlternateSolution(grid, solutionCols, boardSize, 4000);
+        const altCols = findAlternateSolution(grid, solutionCols, boardSize, 3200);
         if (!altCols) {
-          return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 4000) === 1
+          return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 3200) === 1
             ? grid
             : null;
         }
@@ -2331,7 +2468,7 @@
         if (!changed) break;
       }
 
-      return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 4000) === 1
+      return hasValidRegionDistributionForConfig(grid, config) && countSolutions(grid, boardSize, 2, 3200) === 1
         ? grid
         : null;
     }
@@ -2368,12 +2505,12 @@
           const rawGrid = growRegionsForConfig(cols, config);
           if (!hasValidRegionDistributionForConfig(rawGrid, config)) continue;
 
-          const solCheck = countSolutions(rawGrid, boardSize, 2, 4500);
+          const solCheck = countSolutions(rawGrid, boardSize, 2, 3500);
           const uniqueGrid = solCheck === 1
             ? rawGrid
             : refineGridToUniqueSolution(rawGrid, cols, config);
 
-          if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2, 4500) === 1) {
+          if (uniqueGrid && countSolutions(uniqueGrid, boardSize, 2, 3500) === 1) {
             if (canSolveByLogic(uniqueGrid, boardSize, config.maxSolverSteps)) {
               return uniqueGrid;
             }
@@ -2393,8 +2530,8 @@
         return cached;
       }
 
-      for (let round = 0; round < 3; round++) {
-        const generated = createPuzzleForConfig(cfg, cfg.timeBudgetMs);
+      for (let round = 0; round < 2; round++) {
+        const generated = createPuzzleForConfig(cfg, Math.min(240, cfg.timeBudgetMs));
         if (generated) {
           schedulePrefetch();
           return generated;
@@ -2406,22 +2543,22 @@
       return fallback;
     }
 
-    function schedulePrefetch(delayMs = 120) {
+    function schedulePrefetch(delayMs = 180) {
       if (prefetchTimer) clearTimeout(prefetchTimer);
       prefetchTimer = setTimeout(() => {
         prefetchTimer = null;
         try {
-          const priorityKeys = [currentDiffKey, 'hard', 'normal', 'easy'];
+          const priorityKeys = [currentDiffKey, 'easy', 'normal', 'hard'];
           const uniqueKeys = [...new Set(priorityKeys)];
           for (const k of uniqueKeys) {
             if (puzzleCache[k].length < CACHE_TARGET_PER_DIFF) {
               const cfg = DIFFICULTIES[k];
-              const board = createPuzzleForConfig(cfg, Math.min(260, cfg.timeBudgetMs));
+              const board = createPuzzleForConfig(cfg, Math.min(180, cfg.timeBudgetMs));
               if (board) {
                 puzzleCache[k].push(board);
               }
               if (uniqueKeys.some(other => puzzleCache[other].length < CACHE_TARGET_PER_DIFF)) {
-                schedulePrefetch(180);
+                schedulePrefetch(240);
               }
               break;
             }
@@ -2430,7 +2567,7 @@
       }, delayMs);
     }
 
-    // --- Canvas 描画（島境界線＆ヒント連動ハイライト対応） ---
+    // --- Canvas 描画 ---
     function syncCanvasSize() {
       if (!stageEl || !canvas) return;
       const rect = stageEl.getBoundingClientRect();
@@ -2460,7 +2597,6 @@
       ctx.closePath();
     }
 
-    // 指定した条件（全島境界 or 特定のヒント対象島）の外周輪郭パスをギャップ中心線に沿って描く
     function strokeRegionOutlines({ cellSize, gap, lineWidth, strokeStyle, filterFn, inset = 0 }) {
       if (!ctx) return;
       const halfGap = gap / 2;
@@ -2479,13 +2615,11 @@
           const x = c * (cellSize + gap);
           const y = r * (cellSize + gap);
 
-          // 同じ島の隣マスには境界を引かない
           const sameTop = r > 0 && regionGrid[r - 1][c] === cid;
           const sameBottom = r < SIZE - 1 && regionGrid[r + 1][c] === cid;
           const sameLeft = c > 0 && regionGrid[r][c - 1] === cid;
           const sameRight = c < SIZE - 1 && regionGrid[r][c + 1] === cid;
 
-          // 外周の端または隣接異なる島との間の中心線に揃える（角が途切れないように伸ばす）
           const topY = r === 0 ? (y + lineWidth * 0.45 + inset) : (y - halfGap + inset);
           const bottomY = r === SIZE - 1 ? (y + cellSize - lineWidth * 0.45 - inset) : (y + cellSize + halfGap - inset);
           const leftX = c === 0 ? (x + lineWidth * 0.45 + inset) : (x - halfGap + inset);
@@ -2530,7 +2664,6 @@
       const cellSize = (boardSize - gap * (SIZE - 1)) / SIZE;
       const cellRadius = Math.max(4, cellSize * 0.16);
 
-      // 1. 各マスの基本色と微妙な立体縁取り
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           const cid = regionGrid[r][c];
@@ -2542,7 +2675,6 @@
           ctx.fillStyle = regionInfo.bg;
           ctx.fill();
 
-          // ヒント連動：関連する島（色エリア）のマスをほんのり明るく浮かせる
           if (hintRegionSet.size > 0 && hintRegionSet.has(cid)) {
             roundRectPath(x, y, cellSize, cellSize, cellRadius);
             ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
@@ -2583,8 +2715,7 @@
         }
       }
 
-      // 2. 島（色エリア）ごとの境界線（設定メニューからON/OFF可能）
-      if (showIslandBorders) {
+      if (islandBordersEnabled) {
         const borderW = Math.max(2.6, Math.min(3.4, cellSize * 0.075));
         strokeRegionOutlines({
           cellSize,
@@ -2596,7 +2727,6 @@
         });
       }
 
-      // 3. ヒント連動：関連する島（色エリア）全体の外周を二重ライン（濃枠＋白発光縁）で強調
       if (hintRegionSet.size > 0) {
         const outerW = Math.max(4.4, cellSize * 0.12);
         const innerW = Math.max(2.2, cellSize * 0.06);
@@ -2618,7 +2748,6 @@
         });
       }
 
-      // 4. マス上の記号（✕・お寿司）と個別ヒント強調枠・ルール違反枠
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           const cid = regionGrid[r][c];
@@ -2627,7 +2756,6 @@
           const y = r * (cellSize + gap);
           const key = `${r},${c}`;
 
-          // ヒント注目マス（金枠）
           if (hintFocusSet.has(key)) {
             roundRectPath(x + 1.8, y + 1.8, cellSize - 3.6, cellSize - 3.6, Math.max(4, cellRadius - 1));
             ctx.lineWidth = 3;
@@ -2639,7 +2767,6 @@
             ctx.stroke();
           }
 
-          // 除外（✕）または確定アイコンの描画
           if (st === 1) {
             const pad = cellSize * 0.28;
             ctx.save();
@@ -2676,7 +2803,6 @@
             ctx.restore();
           }
 
-          // ヒント除外候補（赤破線）
           if (hintElimSet.has(key)) {
             const inset = Math.max(3, cellSize * 0.09);
             ctx.save();
@@ -2694,7 +2820,6 @@
             ctx.restore();
           }
 
-          // ルール違反の赤枠強調
           if (conflictSet.has(key)) {
             roundRectPath(x + 1.5, y + 1.5, cellSize - 3, cellSize - 3, Math.max(4, cellRadius - 1));
             ctx.lineWidth = 3;
@@ -2725,7 +2850,7 @@
       return { r, c };
     }
 
-    // --- ゲーム進行・難易度切り替え・UI ---
+    // --- ゲーム進行・UI ---
     function applyDifficultyUI() {
       const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
       currentDiffKey = cfg.key;
@@ -2749,7 +2874,7 @@
       const helpRule1 = document.getElementById('help-rule-1');
       if (menuTitle) menuTitle.textContent = `盤面メニュー（${cfg.label} ${SIZE}×${SIZE}）`;
       if (helpTitle) helpTitle.textContent = `遊び方と${SIZE}つのネタ・アイテム`;
-      if (helpRule1) helpRule1.innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア</b>に1つずつ入ります。`;
+      if (helpRule1) helpRule1.innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア（島）</b>に1つずつ入ります。`;
       if (clearTitleEl) clearTitleEl.textContent = `へいお待ち！全${SIZE}品そろいました！`;
 
       syncBorderSettingUI();
@@ -2871,7 +2996,6 @@
       }
     }
 
-    // --- タッチ／ポインター操作 ---
     function toggleSushi(r, c) {
       if (isCleared) return;
       pushHistory();
@@ -2895,82 +3019,7 @@
       safeDrawBoard();
     }
 
-    if (canvas) {
-      canvas.addEventListener('pointerdown', (e) => {
-        if (isCleared) return;
-        e.preventDefault();
-        const pos = getCellAtClientPos(e.clientX, e.clientY);
-        if (!pos) return;
-        const { r, c } = pos;
-
-        if (e.button === 2) {
-          toggleSushi(r, c);
-          return;
-        }
-
-        const now = Date.now();
-        if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 350) {
-          lastTap = { r: -1, c: -1, t: 0 };
-          if (cellState[r][c] === 1 && history.length) {
-            cellState = history.pop();
-          }
-          toggleSushi(r, c);
-          return;
-        }
-        lastTap = { r, c, t: now };
-
-        if (cellState[r][c] === 2) return;
-
-        dragging = true;
-        dragChanged = false;
-        pushHistory();
-        if (cellState[r][c] === 0) {
-          dragMode = 'add';
-          cellState[r][c] = 1;
-          dragChanged = true;
-        } else if (cellState[r][c] === 1) {
-          dragMode = 'rem';
-          cellState[r][c] = 0;
-          dragChanged = true;
-        }
-        updateUI();
-        safeDrawBoard();
-      });
-
-      canvas.addEventListener('pointermove', (e) => {
-        if (!dragging || isCleared) return;
-        e.preventDefault();
-        const pos = getCellAtClientPos(e.clientX, e.clientY);
-        if (!pos) return;
-        const { r, c } = pos;
-        if (cellState[r][c] === 2) return;
-
-        if (dragMode === 'add' && cellState[r][c] === 0) {
-          cellState[r][c] = 1;
-          dragChanged = true;
-          safeDrawBoard();
-        } else if (dragMode === 'rem' && cellState[r][c] === 1) {
-          cellState[r][c] = 0;
-          dragChanged = true;
-          safeDrawBoard();
-        }
-      });
-
-      canvas.addEventListener('contextmenu', e => e.preventDefault());
-    }
-
-    window.addEventListener('pointerup', () => {
-      if (dragging) {
-        dragging = false;
-        if (!dragChanged && history.length) {
-          history.pop();
-        }
-        updateUI();
-        safeDrawBoard();
-      }
-    });
-
-    // --- 納得できる1手ヒント表示（島ハイライト連動） ---
+    // --- 納得できる1手ヒント表示 ---
     function showHint(text, { warn = false, focus = [], elim = [], regions = [] } = {}) {
       if (!hintBannerEl || !hintTextEl) return;
       hintBannerEl.classList.remove('hidden');
@@ -3130,7 +3179,6 @@
         }
       }
 
-      // プレイヤーが誤った「✕」を付けて論理手筋が止まっている場合のフォロー
       let bestColor = null;
       for (let id = 0; id < SIZE; id++) {
         let has = false;
@@ -3163,7 +3211,7 @@
       return (regionGrid[r] && typeof regionGrid[r][c] === 'number') ? regionGrid[r][c] : -1;
     }
 
-    // --- モーダル制御と初期化 ---
+    // --- モーダル制御とイベント登録 ---
     function openDiffModal() {
       if (diffModalEl) diffModalEl.classList.remove('hidden');
     }
@@ -3174,6 +3222,11 @@
 
     function openMenu() {
       syncBorderSettingUI();
+      syncTotalPlatesUI();
+      if (menuProgressSummaryEl) {
+        const placed = countPlacedSushiOnBoard();
+        menuProgressSummaryEl.textContent = `配置 ${placed}/${SIZE}皿`;
+      }
       if (menuModalEl) menuModalEl.classList.remove('hidden');
     }
 
@@ -3212,95 +3265,246 @@
       if (el) el.onclick = fn;
     };
 
-    bindClick('btn-diff', openDiffModal);
-    bindClick('diff-close', closeDiffModal);
-    document.querySelectorAll('.diff-option').forEach((btn) => {
-      btn.onclick = () => switchDifficulty(btn.dataset.diff);
-    });
+    function registerAllEvents() {
+      stageEl = document.getElementById('canvas-stage');
+      canvas = document.getElementById('puzzle-canvas');
+      ctx = canvas ? canvas.getContext('2d') : null;
+      remEl = document.getElementById('remaining-count');
+      timerEl = document.getElementById('timer-display');
+      toastEl = document.getElementById('toast');
+      autoXEl = document.getElementById('auto-x');
+      hintBannerEl = document.getElementById('hint-banner');
+      hintTextEl = document.getElementById('hint-text');
+      hintIslandLegendEl = document.getElementById('hint-island-legend');
+      hintElimLegendEl = document.getElementById('hint-elim-legend');
+      clearBannerEl = document.getElementById('clear-banner');
+      clearTitleEl = document.getElementById('clear-title');
+      clearTimeEl = document.getElementById('clear-time');
+      clearTotalPlatesEl = document.getElementById('clear-total-plates');
+      menuTotalPlatesEl = document.getElementById('menu-total-plates');
+      menuProgressSummaryEl = document.getElementById('menu-progress-summary');
+      diffModalEl = document.getElementById('diff-modal');
+      menuModalEl = document.getElementById('menu-modal');
+      helpModalEl = document.getElementById('help-modal');
+      diffLabelEl = document.getElementById('diff-label');
+      diffDotEl = document.getElementById('diff-dot');
+      borderToggleBtnEl = document.getElementById('menu-toggle-borders');
+      borderBadgeEl = document.getElementById('border-status-badge');
 
-    bindClick('btn-menu', openMenu);
-    bindClick('menu-close', closeMenu);
-    bindClick('menu-toggle-borders', toggleIslandBorders);
-    bindClick('menu-new', () => {
-      closeMenu();
-      initNewGame();
-      const cfg = DIFFICULTIES[currentDiffKey];
-      showToast(`新しい${cfg.label}盤面を生成しました`);
-    });
-    bindClick('menu-reset', () => {
-      closeMenu();
-      resetBoard();
-      startTimer();
-      showToast('現在の盤面をやり直します');
-    });
-    bindClick('menu-help', openHelp);
-    bindClick('close-help', closeHelp);
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      }, { passive: false });
 
-    if (diffModalEl) {
-      diffModalEl.addEventListener('click', (e) => {
-        if (e.target === diffModalEl) closeDiffModal();
-      });
-    }
-    if (menuModalEl) {
-      menuModalEl.addEventListener('click', (e) => {
-        if (e.target === menuModalEl) closeMenu();
-      });
-    }
-    if (helpModalEl) {
-      helpModalEl.addEventListener('click', (e) => {
-        if (e.target === helpModalEl) closeHelp();
-      });
-    }
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+      document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
-    bindClick('btn-hint', requestHint);
-    bindClick('btn-close-hint', hideHint);
-    bindClick('btn-undo', undo);
-    bindClick('btn-clear', () => {
-      resetBoard();
-      showToast('盤面をリセットしました');
-    });
-    bindClick('btn-retry', () => {
-      resetBoard();
-      startTimer();
-    });
-    bindClick('btn-next', () => {
-      initNewGame();
-      const cfg = DIFFICULTIES[currentDiffKey];
-      showToast(`新しい${cfg.label}盤面を生成しました`);
-    });
-    bindClick('btn-save-image', () => {
-      exportClearedBoardPng();
-    });
-    bindClick('btn-share-x', () => {
-      shareToXWithBoard();
-    });
-    bindClick('btn-copy-share', () => {
-      const clearTimeText = timerEl ? timerEl.textContent : '00:00';
-      const text = buildShareTweetText(clearTimeText);
-      if (copyShareTextToClipboard(text)) {
-        showToast('投稿文をコピーしました');
-      } else {
-        showToast('コピーできませんでした');
-      }
-    });
+      document.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+      }, { passive: false });
 
-    if (typeof ResizeObserver === 'function' && stageEl) {
-      try {
-        const ro = new ResizeObserver(() => {
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (e.touches && e.touches.length === 0 && (now - lastGlobalTouchEnd < 400)) {
+          if (e.target === canvas || !e.target.closest('button, label, input')) {
+            e.preventDefault();
+          }
+        }
+        lastGlobalTouchEnd = now;
+      }, { passive: false });
+
+      if (canvas) {
+        canvas.addEventListener('dblclick', (e) => {
+          e.preventDefault();
+        }, { passive: false });
+
+        canvas.addEventListener('pointerdown', (e) => {
+          if (isCleared) return;
+          e.preventDefault();
+          const pos = getCellAtClientPos(e.clientX, e.clientY);
+          if (!pos) return;
+          const { r, c } = pos;
+
+          if (e.button === 2) {
+            toggleSushi(r, c);
+            return;
+          }
+
+          const now = Date.now();
+          if (lastTap.r === r && lastTap.c === c && now - lastTap.t < 350) {
+            lastTap = { r: -1, c: -1, t: 0 };
+            if (cellState[r][c] === 1 && history.length) {
+              cellState = history.pop();
+            }
+            toggleSushi(r, c);
+            return;
+          }
+          lastTap = { r, c, t: now };
+
+          if (cellState[r][c] === 2) return;
+
+          dragging = true;
+          dragChanged = false;
+          pushHistory();
+          if (cellState[r][c] === 0) {
+            dragMode = 'add';
+            cellState[r][c] = 1;
+            dragChanged = true;
+          } else if (cellState[r][c] === 1) {
+            dragMode = 'rem';
+            cellState[r][c] = 0;
+            dragChanged = true;
+          }
+          updateUI();
           safeDrawBoard();
         });
-        ro.observe(stageEl);
-      } catch (_) {}
+
+        canvas.addEventListener('pointermove', (e) => {
+          if (!dragging || isCleared) return;
+          e.preventDefault();
+          const pos = getCellAtClientPos(e.clientX, e.clientY);
+          if (!pos) return;
+          const { r, c } = pos;
+          if (cellState[r][c] === 2) return;
+
+          if (dragMode === 'add' && cellState[r][c] === 0) {
+            cellState[r][c] = 1;
+            dragChanged = true;
+            safeDrawBoard();
+          } else if (dragMode === 'rem' && cellState[r][c] === 1) {
+            cellState[r][c] = 0;
+            dragChanged = true;
+            safeDrawBoard();
+          }
+        });
+
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+      }
+
+      window.addEventListener('pointerup', () => {
+        if (dragging) {
+          dragging = false;
+          if (!dragChanged && history.length) {
+            history.pop();
+          }
+          updateUI();
+          safeDrawBoard();
+        }
+      });
+
+      bindClick('btn-diff', openDiffModal);
+      bindClick('diff-close', closeDiffModal);
+      document.querySelectorAll('.diff-option').forEach((btn) => {
+        btn.onclick = () => switchDifficulty(btn.dataset.diff);
+      });
+
+      bindClick('btn-menu', openMenu);
+      bindClick('menu-close', closeMenu);
+      bindClick('menu-toggle-borders', toggleIslandBorders);
+      bindClick('menu-save-image', () => {
+        exportBoardPng({ isClearedSnapshot: isCleared });
+      });
+      bindClick('menu-share-x', () => {
+        shareBoardToX({ isClearedSnapshot: isCleared });
+      });
+      bindClick('menu-copy-share', () => {
+        const timeText = timerEl ? timerEl.textContent : '00:00';
+        const text = buildShareTweetText(timeText, isCleared);
+        if (copyShareTextToClipboard(text)) {
+          showToast('投稿文をコピーしました');
+        } else {
+          showToast('コピーできませんでした');
+        }
+      });
+      bindClick('menu-new', () => {
+        closeMenu();
+        initNewGame();
+        const cfg = DIFFICULTIES[currentDiffKey];
+        showToast(`新しい${cfg.label}盤面を生成しました`);
+      });
+      bindClick('menu-reset', () => {
+        closeMenu();
+        resetBoard();
+        startTimer();
+        showToast('現在の盤面をやり直します');
+      });
+      bindClick('menu-help', openHelp);
+      bindClick('close-help', closeHelp);
+
+      if (diffModalEl) {
+        diffModalEl.addEventListener('click', (e) => {
+          if (e.target === diffModalEl) closeDiffModal();
+        });
+      }
+      if (menuModalEl) {
+        menuModalEl.addEventListener('click', (e) => {
+          if (e.target === menuModalEl) closeMenu();
+        });
+      }
+      if (helpModalEl) {
+        helpModalEl.addEventListener('click', (e) => {
+          if (e.target === helpModalEl) closeHelp();
+        });
+      }
+
+      bindClick('btn-hint', requestHint);
+      bindClick('btn-close-hint', hideHint);
+      bindClick('btn-undo', undo);
+      bindClick('btn-clear', () => {
+        resetBoard();
+        showToast('盤面をリセットしました');
+      });
+      bindClick('btn-retry', () => {
+        resetBoard();
+        startTimer();
+      });
+      bindClick('btn-next', () => {
+        initNewGame();
+        const cfg = DIFFICULTIES[currentDiffKey];
+        showToast(`新しい${cfg.label}盤面を生成しました`);
+      });
+      bindClick('btn-save-image', () => {
+        exportBoardPng({ isClearedSnapshot: true });
+      });
+      bindClick('btn-share-x', () => {
+        shareBoardToX({ isClearedSnapshot: true });
+      });
+      bindClick('btn-copy-share', () => {
+        const timeText = timerEl ? timerEl.textContent : '00:00';
+        const text = buildShareTweetText(timeText, true);
+        if (copyShareTextToClipboard(text)) {
+          showToast('投稿文をコピーしました');
+        } else {
+          showToast('コピーできませんでした');
+        }
+      });
+
+      if (typeof ResizeObserver === 'function' && stageEl) {
+        try {
+          const ro = new ResizeObserver(() => {
+            safeDrawBoard();
+          });
+          ro.observe(stageEl);
+        } catch (_) {}
+      }
+
+      window.addEventListener('resize', safeDrawBoard);
+      window.addEventListener('orientationchange', () => setTimeout(safeDrawBoard, 120));
+      window.addEventListener('load', () => {
+        safeDrawBoard();
+        requestAnimationFrame(safeDrawBoard);
+      });
     }
 
-    window.addEventListener('resize', safeDrawBoard);
-    window.addEventListener('orientationchange', () => setTimeout(safeDrawBoard, 120));
-    window.addEventListener('load', () => {
-      safeDrawBoard();
-      requestAnimationFrame(safeDrawBoard);
-    });
-
+    let appInitialized = false;
     function bootstrapApp() {
+      if (appInitialized) {
+        safeDrawBoard();
+        return;
+      }
+      appInitialized = true;
+      registerAllEvents();
       try {
         initNewGame();
       } catch (_) {
@@ -3313,11 +3517,15 @@
       }
       requestAnimationFrame(() => {
         safeDrawBoard();
-        setTimeout(safeDrawBoard, 60);
+        setTimeout(safeDrawBoard, 80);
       });
     }
 
-    bootstrapApp();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp, { once: true });
+    } else {
+      bootstrapApp();
+    }
   </script>
 </body>
 </html>
