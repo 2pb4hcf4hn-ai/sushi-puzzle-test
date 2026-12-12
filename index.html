@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>お寿司を探せ</title>
   <style>
-    /* 温かみのあるクリーム＆サンド基調のデザイン変数 */
+    /* 温かみのあるクリーム＆サンド基調のテーマ変数 */
     :root {
       --bg: #f6f1e7;
       --surface: #ffffff;
@@ -15,7 +15,7 @@
       --accent: #1b8a7a;
     }
 
-    /* スマホでの不要な長押し選択・コールアウト・タップハイライトを抑止 */
+    /* スマホ操作での不要な選択・コールアウト・ハイライトを抑止 */
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -54,7 +54,7 @@
       touch-action: manipulation;
     }
 
-    /* ヘッダー（タイトルと右上の難易度切替・設定ボタン） */
+    /* ヘッダー（タイトルと右上の難易度・設定ボタン） */
     header {
       display: flex;
       align-items: center;
@@ -188,7 +188,7 @@
       touch-action: manipulation;
     }
 
-    /* 3つの基本ルール */
+    /* 基本ルール表示 */
     .rules {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -725,21 +725,21 @@
         <button id="diff-opt-easy" class="diff-option active" type="button" data-diff="easy">
           <div>
             <div class="diff-option-title"><span class="diff-dot"></span>かんたん（8×8）</div>
-            <div class="diff-option-desc">8色・全64マス。1マスの色が1つあり、はじめてでも解きやすい盤面です。</div>
+            <div class="diff-option-desc">8色エリア・8皿・全64マス</div>
           </div>
           <span class="diff-check" id="diff-check-easy">選択中</span>
         </button>
         <button id="diff-opt-normal" class="diff-option" type="button" data-diff="normal">
           <div>
             <div class="diff-option-title"><span class="diff-dot normal"></span>ふつう（9×9）</div>
-            <div class="diff-option-desc">9色・全81マス。1マスの色1つ＋2〜3マスの色1〜2つの構成です。</div>
+            <div class="diff-option-desc">9色エリア・9皿・全81マス</div>
           </div>
           <span class="diff-check hidden" id="diff-check-normal">選択中</span>
         </button>
         <button id="diff-opt-hard" class="diff-option" type="button" data-diff="hard">
           <div>
-            <div class="diff-option-title"><span class="diff-dot hard"></span>むずかしい（10×10）</div>
-            <div class="diff-option-desc">10色・全100マス。2〜3マスの色3つから理詰めで解く上級盤面です。</div>
+            <div class="diff-option-title"><span class="diff-dot hard"></span>むずかしい（9×9）</div>
+            <div class="diff-option-desc">9色エリア・9皿・2〜3マス小エリア3つ</div>
           </div>
           <span class="diff-check hidden" id="diff-check-hard">選択中</span>
         </button>
@@ -784,17 +784,17 @@
       <div id="help-modal-title" style="text-align:center;font-weight:900;font-size:17px">遊び方と8つのネタ・アイテム</div>
       <div id="legend-grid" class="legend-grid"></div>
       <div style="font-size:12px;font-weight:700;color:#5c4f44;line-height:1.6;display:flex;flex-direction:column;gap:6px">
-        <div id="help-rule-1">① <b>各行（横）・各列（縦）・8つの色エリア（島）</b>に1つずつ入ります。</div>
-        <div>② お寿司同士は<b>上下左右・斜め1マス</b>に隣接しません（矛盾は赤枠で表示）。</div>
-        <div>③ お寿司は<b>ダブルタップ</b>で配置／解除、除外は<b>タップかなぞって「✕」</b>を付けられます。</div>
-        <div>④ 右上の<b>⚙️設定から「島ごとの境界線」</b>をON/OFFできます。</div>
+        <div id="help-rule-1">① 各行・各列・8つの色エリアに1つずつ入ります。</div>
+        <div>② お寿司同士は上下左右・斜め1マスに隣接しません。</div>
+        <div>③ お寿司はダブルタップで配置・解除、除外はタップかなぞって「✕」を付けられます。</div>
+        <div>④ 右上の⚙️メニューから「島ごとの境界線」の表示/非表示を切り替えられます。</div>
       </div>
       <button id="close-help" class="btn" type="button" style="width:100%;margin-top:14px;background:#382f28;color:#fff;padding:10px">閉じる</button>
     </div>
   </div>
 
   <script>
-    // --- 安全なストレージヘルパー（localStorage制限・例外環境フォールバック） ---
+    // --- 安全なストレージヘルパー（localStorage非対応/制限環境でもメモリへフォールバック） ---
     const memoryStorage = new Map();
 
     function safeReadStorage(key) {
@@ -815,10 +815,7 @@
         if (typeof window !== 'undefined' && window.localStorage) {
           window.localStorage.setItem(key, String(value));
         }
-      } catch (_) {}
-    }
-
-    // --- 難易度プリセット定義（かんたん 8×8 / ふつう 9×9 / むずかしい 10×10） ---
+    // --- 難易度定義（かんたん 8×8 / ふつう 9×9 / むずかしい 9×9・2マス1つ＆3〜4マス2つ） ---
     const DIFFICULTIES = {
       easy: {
         key: 'easy',
@@ -827,6 +824,8 @@
         allowSingleCell: true,
         smallRegionCountMin: 1,
         smallRegionCountMax: 2,
+        exactSmallRegionCount: null,
+        hardExactProfile: null,
         maxLargeRegionSize: 14,
         maxSolverSteps: 100,
         refineIters: 24,
@@ -840,6 +839,8 @@
         allowSingleCell: true,
         smallRegionCountMin: 2,
         smallRegionCountMax: 2,
+        exactSmallRegionCount: null,
+        hardExactProfile: null,
         maxLargeRegionSize: 15,
         maxSolverSteps: 120,
         refineIters: 26,
@@ -849,19 +850,21 @@
       hard: {
         key: 'hard',
         label: 'むずかしい',
-        size: 10,
+        size: 9,
         allowSingleCell: false,
         smallRegionCountMin: 3,
         smallRegionCountMax: 3,
+        exactSmallRegionCount: 3,
+        hardExactProfile: { size2Count: 1, size3to4Count: 2 },
         maxLargeRegionSize: 16,
         maxSolverSteps: 150,
-        refineIters: 28,
-        searchAttempts: 360,
+        refineIters: 30,
+        searchAttempts: 380,
         timeBudgetMs: 420
       }
     };
 
-    // 10色のネタ・アイテム定義（色覚多様性に配慮したコントラスト＋ユニーク形状SVG）
+    // 10種類のネタ・アイテム定義（色覚多様性に配慮した色味＋ユニーク形状SVG）
     const REGIONS = [
       { color: '赤',     name: 'マグロ',         bg: '#ef5350' },
       { color: '桃',     name: 'ガリ',           bg: '#f472b6' },
@@ -964,7 +967,7 @@
 
     const BORDER_PREF_KEY = 'sushi_puzzle_show_island_borders_v1';
     const TOTAL_PLATES_KEY = 'sushi_puzzle_total_eaten_plates_v1';
-    const SHARE_URL = 'https://2pb4hcf4hn-ai.github.io/sushi-logic-8x8/';
+    const SHARE_URL = 'https://x.com/junya1_21/status/2131250129441300961?a=TCWZzqKxGCMvt-J2CoA&s=46';
     const SHARE_HASHTAGS = '#お寿司を探せ #sushibattler';
     const CLEAR_PHRASES = [
       'お勘定！おなかいっぱいです！',
@@ -994,6 +997,7 @@
       islandBordersEnabled = true;
     }
 
+    // 難易度ごとの先読みキャッシュ
     const CACHE_TARGET_PER_DIFF = 2;
     const puzzleCache = {
       easy: [],
@@ -1002,6 +1006,7 @@
     };
     let prefetchTimer = null;
 
+    // 0: 未確定, 1: 除外(✕), 2: お寿司確定
     let regionGrid = [];
     let cellState = [];
     let history = [];
@@ -1049,6 +1054,7 @@
     let borderToggleBtnEl = null;
     let borderBadgeEl = null;
 
+    // オフスクリーンCanvasにアイコンを事前ベイク
     const offscreenCache = new Array(ITEM_SVGS.length).fill(null);
     const itemImages = ITEM_SVGS.map((svg, idx) => {
       const img = new Image();
@@ -1077,7 +1083,7 @@
       } catch (_) {}
     }
 
-    // --- 累計お皿・改行つきシェア文案・プレイ画面風スクショ生成 ---
+    // --- 累計お皿・シェア文案・プレイ画面風カードPNG生成 ---
     function syncTotalPlatesUI() {
       if (clearTotalPlatesEl) {
         clearTotalPlatesEl.textContent = `累計お皿: ${totalEatenPlates}皿`;
@@ -1105,17 +1111,15 @@
       return placed;
     }
 
-    // 「お勘定フレーズ」\n「累計皿数文」\n「クリアタイム：MM:SS / 経過時間：MM:SS」\n「#お寿司を探せ #sushibattler」\n「URL」
+    // 指定5行構成のX投稿文面を作成
     function buildShareTweetText(timeText, isClearedSnapshot = isCleared) {
-      const cfg = DIFFICULTIES[currentDiffKey] || DIFFICULTIES.easy;
-      const placed = countPlacedSushiOnBoard();
-      const remaining = Math.max(0, SIZE - placed);
       if (isClearedSnapshot) {
         const phrase = CLEAR_PHRASES[totalEatenPlates % CLEAR_PHRASES.length];
         return `${phrase}\n累計${totalEatenPlates}皿のお寿司を食べました！\nクリアタイム：${timeText}\n${SHARE_HASHTAGS}\n${SHARE_URL}`;
       }
+      const placed = countPlacedSushiOnBoard();
       const phrase = PROGRESS_PHRASES[(totalEatenPlates + placed) % PROGRESS_PHRASES.length];
-      return `${phrase}（${cfg.label} ${SIZE}×${SIZE}）\n現在 ${placed}/${SIZE}皿 配置（残り ${remaining}皿）／累計お皿：${totalEatenPlates}皿\n経過時間：${timeText}\n${SHARE_HASHTAGS}\n${SHARE_URL}`;
+      return `${phrase}\n累計${totalEatenPlates}皿のお寿司を食べました！（現在${placed}/${SIZE}皿配置）\n経過時間：${timeText}\n${SHARE_HASHTAGS}\n${SHARE_URL}`;
     }
 
     function drawRoundedCard(octx, x, y, w, h, r) {
@@ -1129,7 +1133,7 @@
       octx.closePath();
     }
 
-    // プレイ画面のレイアウトを再現したスクリーンショット画像を生成
+    // プレイ画面風カードスナップショットをCanvasに描画
     function buildPlayScreenScreenshotCanvas({ isClearedSnapshot = isCleared } = {}) {
       syncCanvasSize();
       if (!regionGrid.length || !cellState.length) return null;
@@ -1159,25 +1163,25 @@
 
       let cursorY = padOuter;
 
-      // 1. ヘッダー行
       octx.fillStyle = '#382f28';
-      octx.font = `900 ${Math.round(cardW * 0.043)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      octx.font = `900 ${Math.round(cardW * 0.042)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
       octx.textBaseline = 'middle';
       octx.textAlign = 'left';
       octx.fillText('お寿司を探せ', padOuter + 4, cursorY + headerH * 0.5);
 
-      const badgeText = `${cfg.label}（${SIZE}×${SIZE}）`;
-      octx.font = `900 ${Math.round(cardW * 0.027)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      const stateTag = isClearedSnapshot ? 'クリア' : '挑戦中';
+      const badgeText = `${stateTag} · ${cfg.label}（${SIZE}×${SIZE}）`;
+      octx.font = `900 ${Math.round(cardW * 0.026)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
       const badgeW = Math.round(octx.measureText(badgeText).width + cardW * 0.055);
       const badgeH = Math.round(headerH * 0.68);
       const badgeX = padOuter + innerW - badgeW;
       const badgeY = cursorY + (headerH - badgeH) * 0.5;
 
       drawRoundedCard(octx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
-      octx.fillStyle = '#ffffff';
+      octx.fillStyle = isClearedSnapshot ? '#ecfdf5' : '#ffffff';
       octx.fill();
       octx.lineWidth = Math.max(1.5, cardW * 0.0025);
-      octx.strokeStyle = 'rgba(56, 47, 40, 0.14)';
+      octx.strokeStyle = isClearedSnapshot ? '#34d399' : 'rgba(56, 47, 40, 0.14)';
       octx.stroke();
 
       const dotColor = cfg.key === 'hard' ? '#dc2626' : (cfg.key === 'normal' ? '#d97706' : '#1b8a7a');
@@ -1186,17 +1190,16 @@
       octx.fillStyle = dotColor;
       octx.fill();
 
-      octx.fillStyle = '#382f28';
-      octx.fillText(badgeText, badgeX + cardW * 0.036, badgeY + badgeH * 0.52);
+      octx.fillStyle = isClearedSnapshot ? '#047857' : '#382f28';
+      octx.fillText(badgeText, badgeX + cardW * 0.035, badgeY + badgeH * 0.52);
 
       cursorY += headerH + gapY;
 
-      // 2. ステータスピル行
       const halfW = (innerW - gapY) / 2;
       const placed = countPlacedSushiOnBoard();
       const remaining = Math.max(0, SIZE - placed);
-      const leftText = isClearedSnapshot ? `クリア ${SIZE}皿` : `残り ${remaining}皿`;
-      const rightText = `累計 ${totalEatenPlates}皿`;
+      const leftText = isClearedSnapshot ? `配置 ${SIZE}/${SIZE}皿` : `配置 ${placed}/${SIZE}皿（残${remaining}）`;
+      const rightText = `累計お皿 ${totalEatenPlates}皿`;
 
       drawRoundedCard(octx, padOuter, cursorY, halfW, statusH, statusH / 2);
       octx.fillStyle = '#ffffff';
@@ -1207,7 +1210,7 @@
 
       octx.textAlign = 'center';
       octx.fillStyle = '#382f28';
-      octx.font = `900 ${Math.round(cardW * 0.032)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
+      octx.font = `900 ${Math.round(cardW * 0.029)}px "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif`;
       octx.fillText(leftText, padOuter + halfW * 0.5, cursorY + statusH * 0.53);
 
       const rightX = padOuter + halfW + gapY;
@@ -1222,7 +1225,6 @@
 
       cursorY += statusH + gapY;
 
-      // 3. 基本ルールバー
       drawRoundedCard(octx, padOuter, cursorY, innerW, rulesH, Math.round(cardW * 0.025));
       octx.fillStyle = '#ffffff';
       octx.fill();
@@ -1240,7 +1242,6 @@
 
       cursorY += rulesH + gapY;
 
-      // 4. パズル盤面カード
       drawRoundedCard(octx, padOuter, cursorY, innerW, boardFrameH, Math.round(cardW * 0.04));
       octx.fillStyle = '#ffffff';
       octx.fill();
@@ -1260,7 +1261,6 @@
 
       cursorY += boardFrameH + gapY;
 
-      // 5. フッタータイム行
       const timeText = timerEl ? timerEl.textContent : '00:00';
       const footerLabel = isClearedSnapshot ? `クリアタイム: ${timeText}` : `経過時間: ${timeText}`;
       octx.textAlign = 'center';
@@ -1297,7 +1297,7 @@
     }
 
     function openTweetIntentWithText(tweetText) {
-      const intentUrl = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(tweetText);
+      const intentUrl = 'https://x.com/intent/tweet?text=' + encodeURIComponent(tweetText);
       try {
         const win = window.open(intentUrl, '_blank', 'noopener,noreferrer');
         if (!win) {
@@ -1358,7 +1358,7 @@
       showToast(islandBordersEnabled ? '島ごとの境界線をONにしました' : '島ごとの境界線をOFFにしました');
     }
 
-    // --- 論理推論＆パズル生成エンジン（1手ごとの納得できる論理ステップのみ使用） ---
+    // --- 1手推論エンジン（深い多重仮定に頼らない納得できる論理ステップのみ使用） ---
     function cloneState(st) {
       return st.map(row => new Uint8Array(row));
     }
@@ -2223,6 +2223,7 @@
       const order = Array.from({ length: boardSize }, (_, i) => i).sort(() => Math.random() - 0.5);
       const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
+      // 解答マスごとに固定の色IDを割り当て、生成から描画まで色IDを変更しない
       for (let r = 0; r < boardSize; r++) {
         const cid = order[r];
         grid[r][cols[r]] = cid;
@@ -2240,16 +2241,32 @@
         targetSmallSizes[singleCellColorId] = 1;
       }
 
-      const minSmall = config.smallRegionCountMin ?? 1;
-      const maxSmall = config.smallRegionCountMax ?? 2;
-      const mediumColorCount = minSmall === maxSmall
-        ? minSmall
-        : (minSmall + Math.floor(Math.random() * (maxSmall - minSmall + 1)));
+      if (config.hardExactProfile) {
+        const { size2Count = 1, size3to4Count = 2 } = config.hardExactProfile;
+        for (let i = 0; i < size2Count; i++) {
+          const cid = order[orderIdx++];
+          smallColorIds.add(cid);
+          targetSmallSizes[cid] = 2;
+        }
+        for (let i = 0; i < size3to4Count; i++) {
+          const cid = order[orderIdx++];
+          smallColorIds.add(cid);
+          targetSmallSizes[cid] = Math.random() < 0.5 ? 3 : 4;
+        }
+      } else {
+        const minSmall = config.smallRegionCountMin ?? 1;
+        const maxSmall = config.smallRegionCountMax ?? 2;
+        const mediumColorCount = typeof config.exactSmallRegionCount === 'number'
+          ? config.exactSmallRegionCount
+          : (minSmall === maxSmall
+            ? minSmall
+            : (minSmall + Math.floor(Math.random() * (maxSmall - minSmall + 1))));
 
-      for (let i = 0; i < mediumColorCount; i++) {
-        const cid = order[orderIdx++];
-        smallColorIds.add(cid);
-        targetSmallSizes[cid] = Math.random() < 0.55 ? 2 : 3;
+        for (let i = 0; i < mediumColorCount; i++) {
+          const cid = order[orderIdx++];
+          smallColorIds.add(cid);
+          targetSmallSizes[cid] = Math.random() < 0.5 ? 2 : 3;
+        }
       }
 
       for (const scid of smallColorIds) {
@@ -2376,14 +2393,23 @@
         }
       }
       let oneCellCount = 0;
+      let twoCellCount = 0;
+      let threeToFourCellCount = 0;
       let twoThreeCellCount = 0;
       let fourPlusCellCount = 0;
       for (let id = 0; id < boardSize; id++) {
         if (counts[id] === 1) {
           oneCellCount++;
-        } else if (counts[id] === 2 || counts[id] === 3) {
+        } else if (counts[id] === 2) {
+          twoCellCount++;
           twoThreeCellCount++;
-        } else if (counts[id] >= 4) {
+        } else if (counts[id] === 3) {
+          threeToFourCellCount++;
+          twoThreeCellCount++;
+        } else if (counts[id] === 4) {
+          threeToFourCellCount++;
+          fourPlusCellCount++;
+        } else if (counts[id] > 4) {
           fourPlusCellCount++;
         } else {
           return false;
@@ -2391,17 +2417,31 @@
         if (!isColorConnected(grid, id, boardSize)) return false;
       }
 
+      if (config.hardExactProfile) {
+        const { size2Count = 1, size3to4Count = 2 } = config.hardExactProfile;
+        return (
+          oneCellCount === 0 &&
+          twoCellCount === size2Count &&
+          threeToFourCellCount === size3to4Count &&
+          (oneCellCount + twoCellCount + threeToFourCellCount + fourPlusCellCount) === boardSize
+        );
+      }
+
       const expectedOneCell = config.allowSingleCell ? 1 : 0;
       const minSmall = config.smallRegionCountMin ?? 1;
       const maxSmall = config.smallRegionCountMax ?? 2;
+      const smallCountOk = typeof config.exactSmallRegionCount === 'number'
+        ? twoThreeCellCount === config.exactSmallRegionCount
+        : (twoThreeCellCount >= minSmall && twoThreeCellCount <= maxSmall);
+
       return (
         oneCellCount === expectedOneCell &&
-        twoThreeCellCount >= minSmall &&
-        twoThreeCellCount <= maxSmall &&
+        smallCountOk &&
         oneCellCount + twoThreeCellCount + fourPlusCellCount === boardSize
       );
     }
 
+    // 固定された色IDを維持したまま境界マスを付け替えて一意解へ整える
     function refineGridToUniqueSolution(baseGrid, solutionCols, config) {
       const boardSize = config.size;
       const grid = baseGrid.map(row => new Int8Array(row));
@@ -2466,17 +2506,75 @@
       const boardSize = config.size;
       const grid = Array.from({ length: boardSize }, () => new Int8Array(boardSize));
       const cols = generateValidPlacement(boardSize);
-      for (let r = 0; r < boardSize; r++) {
-        for (let c = 0; c < boardSize; c++) {
-          grid[r][c] = r;
+      const smallColorIds = new Set();
+      const smallTargets = {};
+
+      if (config.hardExactProfile) {
+        const { size2Count = 1, size3to4Count = 2 } = config.hardExactProfile;
+        for (let i = 0; i < size2Count; i++) {
+          smallColorIds.add(i);
+          smallTargets[i] = 2;
+        }
+        for (let j = 0; j < size3to4Count; j++) {
+          const cid = size2Count + j;
+          smallColorIds.add(cid);
+          smallTargets[cid] = 3;
+        }
+      } else if (typeof config.exactSmallRegionCount === 'number') {
+        for (let i = 0; i < config.exactSmallRegionCount; i++) {
+          smallColorIds.add(i);
+          smallTargets[i] = i === 0 ? 2 : (i === 1 ? 3 : 2);
         }
       }
+
+      const diffOptHard = document.getElementById('diff-opt-hard');
+      if (diffOptHard) {
+        const descEl = diffOptHard.querySelector('.diff-option-desc');
+        if (descEl) descEl.textContent = '9色エリア・9皿・2マス1つ＆3〜4マス2つ';
+      }
+      }
+
       for (let r = 0; r < boardSize; r++) {
         const sc = cols[r];
         if (r > 0 && grid[r][sc] === grid[r - 1][sc]) {
           grid[r][sc] = (r + 1) % boardSize;
         }
       }
+
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      for (const scid of smallColorIds) {
+        let count = 0;
+        const cells = [];
+        for (let r = 0; r < boardSize; r++) {
+          for (let c = 0; c < boardSize; c++) {
+            if (grid[r][c] === scid) {
+              count++;
+              cells.push([r, c]);
+            }
+          }
+        }
+        const target = smallTargets[scid];
+        while (count < target) {
+          let added = false;
+          for (const [sr, sc] of cells) {
+            for (const [dr, dc] of dirs) {
+              const nr = sr + dr, nc = sc + dc;
+              if (nr >= 0 && nr < boardSize && nc >= 0 && nc < boardSize && grid[nr][nc] !== scid) {
+                const donor = grid[nr][nc];
+                if (smallColorIds.has(donor)) continue;
+                grid[nr][nc] = scid;
+                cells.push([nr, nc]);
+                count++;
+                added = true;
+                break;
+              }
+            }
+            if (added) break;
+          }
+          if (!added) break;
+        }
+      }
+
       return grid;
     }
 
@@ -2863,7 +2961,7 @@
       const helpRule1 = document.getElementById('help-rule-1');
       if (menuTitle) menuTitle.textContent = `盤面メニュー（${cfg.label} ${SIZE}×${SIZE}）`;
       if (helpTitle) helpTitle.textContent = `遊び方と${SIZE}つのネタ・アイテム`;
-      if (helpRule1) helpRule1.innerHTML = `① <b>各行（横）・各列（縦）・${SIZE}つの色エリア（島）</b>に1つずつ入ります。`;
+      if (helpRule1) helpRule1.textContent = `① 各行・各列・${SIZE}つの色エリアに1つずつ入ります。`;
       if (clearTitleEl) clearTitleEl.textContent = `へいお待ち！全${SIZE}品そろいました！`;
 
       syncBorderSettingUI();
@@ -2987,11 +3085,14 @@
 
     function toggleSushi(r, c) {
       if (isCleared) return;
+      const wasPlaced = cellState[r][c] === 2;
       pushHistory();
-      if (cellState[r][c] === 2) {
+      if (wasPlaced) {
         cellState[r][c] = 0;
+        addClearedPlates(-1);
       } else {
         cellState[r][c] = 2;
+        addClearedPlates(1);
         if (autoXEl && autoXEl.checked) {
           const cid = regionGrid[r][c];
           for (let rr = 0; rr < SIZE; rr++) {
@@ -3008,7 +3109,7 @@
       safeDrawBoard();
     }
 
-    // --- 納得できる1手ヒント表示 ---
+    // --- 1手論理ヒント表示 ---
     function showHint(text, { warn = false, focus = [], elim = [], regions = [] } = {}) {
       if (!hintBannerEl || !hintTextEl) return;
       hintBannerEl.classList.remove('hidden');
@@ -3052,7 +3153,7 @@
         });
         const rids = [...new Set(coords.map(([rr, cc]) => regionGrid[rr][cc]))];
         showHint(
-          '赤枠のお寿司同士が同じ行・列・色、または隣接（斜め含む）しています。ダブルタップでお寿司を外して調整しましょう。',
+          '赤枠のお寿司同士が同じ行・列・色、または隣接しています。ダブルタップでお寿司を外してください。',
           { warn: true, focus: coords, regions: rids }
         );
         return;
@@ -3066,7 +3167,7 @@
           item => `${item.r + 1}行目・${item.c + 1}列目の「${labelOf(item.cid)}」`
         );
         showHint(
-          `${descriptions.join('・')}に入れているお寿司は正解の位置ではないため、ダブルタップで外しましょう。`,
+          `${descriptions.join('・')}のお寿司は現在の配置と両立しないため、ダブルタップで外しましょう。`,
           { warn: true, focus: coords, regions: rids }
         );
         return;
@@ -3077,7 +3178,7 @@
         const stepRegions = step.regions || [];
         if (step.type === 'elim_around') {
           showHint(
-            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・エリア（白黒外周枠）および周囲8マスの空きマス（赤破線）は「✕」にできます。`,
+            `${step.r + 1}行目・${step.c + 1}列目の「${labelOf(step.cid)}」があるため、同じ行・列・エリアおよび周囲8マスの空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
@@ -3085,7 +3186,7 @@
         if (step.type === 'single_color') {
           const [tr, tc] = step.target;
           showHint(
-            `「${labelOf(step.cid)}」のエリア（白黒外周枠）で置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            `「${labelOf(step.cid)}」のエリアで置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。`,
             { focus: step.focus, regions: stepRegions }
           );
           return;
@@ -3093,7 +3194,7 @@
         if (step.type === 'single_row') {
           const [tr, tc] = step.target;
           showHint(
-            `${step.r + 1}行目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            `${step.r + 1}行目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。`,
             { focus: step.focus, regions: stepRegions }
           );
           return;
@@ -3101,35 +3202,35 @@
         if (step.type === 'single_col') {
           const [tr, tc] = step.target;
           showHint(
-            `${step.c + 1}列目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。ダブルタップで確定できます。`,
+            `${step.c + 1}列目に置ける空きマスは${tr + 1}行目・${tc + 1}列目（金枠）だけです。`,
             { focus: step.focus, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'pointing_row') {
           showHint(
-            `「${labelOf(step.cid)}」（白黒外周枠）の候補は${step.row + 1}行目（金枠）にしかありません。${step.row + 1}行目には1つしか置けないので、同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            `「${labelOf(step.cid)}」の候補は${step.row + 1}行目（金枠）にしかありません。同じ行の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'pointing_col') {
           showHint(
-            `「${labelOf(step.cid)}」（白黒外周枠）の候補は${step.col + 1}列目（金枠）にしかありません。${step.col + 1}列目には1つしか置けないので、同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
+            `「${labelOf(step.cid)}」の候補は${step.col + 1}列目（金枠）にしかありません。同じ列の${listOf(step.otherColors)}の空きマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'claiming_row') {
           showHint(
-            `${step.row + 1}行目の空きマスはすべて「${labelOf(step.cid)}」（白黒外周枠・金枠）にあります。このエリアの1皿は必ず${step.row + 1}行目に入るため、他の行にある同じエリアのマス（赤破線）は「✕」にできます。`,
+            `${step.row + 1}行目の空きマスはすべて「${labelOf(step.cid)}」（金枠）にあります。他の行にある同じエリアのマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
         }
         if (step.type === 'claiming_col') {
           showHint(
-            `${step.col + 1}列目の空きマスはすべて「${labelOf(step.cid)}」（白黒外周枠・金枠）にあります。このエリアの1皿は必ず${step.col + 1}列目に入るため、他の列にある同じエリアのマス（赤破線）は「✕」にできます。`,
+            `${step.col + 1}列目の空きマスはすべて「${labelOf(step.cid)}」（金枠）にあります。他の列にある同じエリアのマス（赤破線）は「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
@@ -3138,12 +3239,12 @@
           const pA = formatCoord(step.pair[0]);
           const pB = formatCoord(step.pair[1]);
           const scopeLabel = step.scope === 'color'
-            ? `「${labelOf(step.cid)}」（白黒外周枠）の2候補（${pA}・${pB}）`
+            ? `「${labelOf(step.cid)}」の2候補（${pA}・${pB}）`
             : step.scope === 'row'
               ? `${step.row + 1}行目の2候補（${pA}・${pB}）`
               : `${step.col + 1}列目の2候補（${pA}・${pB}）`;
           showHint(
-            `${scopeLabel}（金枠）のどちらにお寿司が入っても、赤破線のマスは直接隣接（または同じ行・列・エリア）で重なるため「✕」にできます。`,
+            `${scopeLabel}（金枠）のどちらに入っても赤破線のマスは制約で重なるため「✕」にできます。`,
             { focus: step.focus, elim: step.elim, regions: stepRegions }
           );
           return;
@@ -3151,17 +3252,17 @@
         if (step.type === 'pair_set') {
           let msg = '';
           if (step.kind === 'rows_to_cols') {
-            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の空きマスはどちらも${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列だけに収まっています。この2列の枠は2行で埋まるため、同じ2列の他のマス（赤破線）は「✕」にできます。`;
+            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の空きマスは${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列に収まっています。同じ2列の他のマス（赤破線）は「✕」にできます。`;
           } else if (step.kind === 'cols_to_rows') {
-            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の空きマスはどちらも${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行だけに収まっています。この2行の枠は2列で埋まるため、同じ2行の他のマス（赤破線）は「✕」にできます。`;
+            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の空きマスは${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行に収まっています。同じ2行の他のマス（赤破線）は「✕」にできます。`;
           } else if (step.kind === 'colors_to_rows') {
-            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠）の候補はどちらも${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行だけに収まっています。この2行の枠はこの2エリアで埋まるため、同じ2行の他のエリアのマス（赤破線）は「✕」にできます。`;
+            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」の候補は${step.rows[0] + 1}行目・${step.rows[1] + 1}行目（金枠）の2行に収まっています。同じ2行の他のエリアのマス（赤破線）は「✕」にできます。`;
           } else if (step.kind === 'colors_to_cols') {
-            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠）の候補はどちらも${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列だけに収まっています。この2列の枠はこの2エリアで埋まるため、同じ2列の他のエリアのマス（赤破線）は「✕」にできます。`;
+            msg = `「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」の候補は${step.cols[0] + 1}列目・${step.cols[1] + 1}列目（金枠）の2列に収まっています。同じ2列の他のエリアのマス（赤破線）は「✕」にできます。`;
           } else if (step.kind === 'rows_to_colors') {
-            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の候補はどちらも「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠・金枠）の2エリアだけに収まっています。この2エリアは2行で埋まるため、他の行にある同じエリアのマス（赤破線）は「✕」にできます。`;
+            msg = `${step.rows[0] + 1}行目と${step.rows[1] + 1}行目の候補は「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（金枠）の2エリアに収まっています。他の行にある同じエリアのマス（赤破線）は「✕」にできます。`;
           } else if (step.kind === 'cols_to_colors') {
-            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の候補はどちらも「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（白黒外周枠・金枠）の2エリアだけに収まっています。この2エリアは2列で埋まるため、他の列にある同じエリアのマス（赤破線）は「✕」にできます。`;
+            msg = `${step.cols[0] + 1}列目と${step.cols[1] + 1}列目の候補は「${labelOf(step.cids[0])}」と「${labelOf(step.cids[1])}」（金枠）の2エリアに収まっています。他の列にある同じエリアのマス（赤破線）は「✕」にできます。`;
           }
           showHint(msg, { focus: step.focus, elim: step.elim, regions: stepRegions });
           return;
@@ -3187,13 +3288,13 @@
 
       if (bestColor) {
         showHint(
-          `現在の「✕」の付け方に誤りがあるか、手掛かりが止まっています。「1手戻す」で直前の「✕」を見直すか、「${labelOf(bestColor.id)}」（白黒外周枠）周辺を確認してみましょう。`,
+          `現在の「✕」を見直すか、「1手戻す」で直前の操作を確認して、「${labelOf(bestColor.id)}」周辺を調べてみましょう。`,
           { warn: true, focus: bestColor.cand, regions: [bestColor.id] }
         );
         return;
       }
 
-      showHint('盤面を確認して、各行・各列・各エリアに1つずつ収まっているか見直してみましょう。', {});
+      showHint('各行・各列・各エリアに1つずつ収まっているか確認してみましょう。', {});
     }
 
     function gridOrNull(r, c) {
